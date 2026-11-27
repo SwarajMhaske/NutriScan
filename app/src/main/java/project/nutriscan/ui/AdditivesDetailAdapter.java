@@ -1,0 +1,9 @@
+package project.nutriscan.ui;
+import android.view.LayoutInflater;import android.view.ViewGroup;import androidx.annotation.NonNull;import androidx.core.content.ContextCompat;import androidx.recyclerview.widget.DiffUtil;import androidx.recyclerview.widget.ListAdapter;import androidx.recyclerview.widget.RecyclerView;import project.nutriscan.databinding.ItemAdditiveDetailBinding;import project.nutriscan.model.AdditiveInfo;
+public class AdditivesDetailAdapter extends ListAdapter<AdditiveInfo,AdditivesDetailAdapter.Holder>{
+ public AdditivesDetailAdapter(){super(DIFF);}
+ private static final DiffUtil.ItemCallback<AdditiveInfo> DIFF=new DiffUtil.ItemCallback<AdditiveInfo>(){@Override public boolean areItemsTheSame(@NonNull AdditiveInfo a,@NonNull AdditiveInfo b){return a.getCode().equals(b.getCode());}@Override public boolean areContentsTheSame(@NonNull AdditiveInfo a,@NonNull AdditiveInfo b){return a.getCode().equals(b.getCode())&&a.getFullName().equals(b.getFullName());}};
+ static class Holder extends RecyclerView.ViewHolder{ItemAdditiveDetailBinding b;Holder(ItemAdditiveDetailBinding b){super(b.getRoot());this.b=b;}void bind(AdditiveInfo a){b.additiveCode.setText(a.getCode());b.additiveName.setText(a.getFullName());b.additiveCategory.setText(a.getCategory());b.additiveSafety.setText(a.getSafetyInfo());b.additiveHealthConcerns.setText(a.getHealthConcerns());int color=a.getSafetyInfo().toLowerCase().contains("caution")?android.R.color.holo_orange_dark:a.getSafetyInfo().toLowerCase().contains("avoid")?android.R.color.holo_red_dark:android.R.color.holo_green_dark;b.additiveSafety.setTextColor(ContextCompat.getColor(b.getRoot().getContext(),color));}}
+ @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup p,int t){return new Holder(ItemAdditiveDetailBinding.inflate(LayoutInflater.from(p.getContext()),p,false));}
+ @Override public void onBindViewHolder(@NonNull Holder h,int p){h.bind(getItem(p));}
+}

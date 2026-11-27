@@ -1,0 +1,3 @@
+package project.nutriscan.ui;
+import android.os.Bundle;import android.view.*;import androidx.appcompat.app.AppCompatActivity;import androidx.fragment.app.Fragment;import project.nutriscan.databinding.FragmentSavedBinding;
+public class SavedFragment extends Fragment {private FragmentSavedBinding binding;@Override public View onCreateView(LayoutInflater i,ViewGroup c,Bundle s){binding=FragmentSavedBinding.inflate(i,c,false);((AppCompatActivity)requireActivity()).getSupportActionBar().setTitle("Saved");return binding.getRoot();}@Override public void onDestroyView(){super.onDestroyView();binding=null;}}

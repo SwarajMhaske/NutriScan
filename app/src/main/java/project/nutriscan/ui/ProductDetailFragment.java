@@ -1,0 +1,25 @@
+package project.nutriscan.ui;
+import android.os.Bundle;import android.view.*;import androidx.appcompat.app.AppCompatActivity;import androidx.fragment.app.Fragment;import androidx.lifecycle.Observer;import androidx.navigation.fragment.NavHostFragment;import com.bumptech.glide.Glide;import java.util.*;import project.nutriscan.MainActivity;import project.nutriscan.databinding.FragmentProductDetailBinding;import project.nutriscan.model.*;import project.nutriscan.utils.UtilityFunctions;import project.nutriscan.viewmodel.NutritionViewModel;
+public class ProductDetailFragment extends Fragment {
+ private FragmentProductDetailBinding binding;private NutritionViewModel viewModel;
+ @Override public View onCreateView(LayoutInflater inflater,ViewGroup container,Bundle state){binding=FragmentProductDetailBinding.inflate(inflater,container,false);viewModel=((MainActivity)requireActivity()).viewModel;if(((AppCompatActivity)requireActivity()).getSupportActionBar()!=null)((AppCompatActivity)requireActivity()).getSupportActionBar().setTitle("Product Details");
+ String barcode=ProductDetailFragmentArgs.fromBundle(getArguments()).getBarcode();
+ String fields="nutriments,allergens,image_url,additives_tags,ingredients_text_en,ingredients,countries,ecoscore_grade,ecoscore_score,nutrient_levels_tags,product_name,brands,manufacturing_places";
+ viewModel.searchProduct(barcode,fields);
+ viewModel.productDetails.observe(getViewLifecycleOwner(),this::showProduct);return binding.getRoot();}
+ private String val(Object value){return value==null?"Not Found":String.valueOf(value);}
+ private void showProduct(NutritionResponse response){if(response==null||response.getProduct()==null)return;Product p=response.getProduct();Nutriments n=p.getNutriments();
+ binding.productName.setText("Name: "+val(p.getProduct_name()));binding.productBrands.setText("Brand: "+val(p.getBrands()));binding.productManufacturing.setText("Manufactured In: "+val(p.getManufacturing_places()));
+ if(n!=null){binding.carbs.setText("Carbs: "+val(n.getCarbohydrates())+unit(n.getCarbohydrates_unit()));binding.sugar.setText("Sugar: "+val(n.getSugars())+unit(n.getSugars_unit()));binding.energy.setText("Energy: "+val(n.getEnergy())+unit(n.getEnergy_unit()));binding.fat.setText("Fat: "+val(n.getFat())+unit(n.getFat_unit()));binding.fatPer100g.setText("Fat per 100g: "+val(n.getFat_100g())+unit(n.getFat_unit()));binding.fiber.setText("Fiber: "+val(n.getFiber())+unit(n.getFiber_unit()));binding.nutritionalScore.setText("Nutritional Score: "+val(n.getNutrition_score_fr()));binding.proteins.setText("Protein: "+val(n.getProteins())+unit(n.getProteins_unit()));binding.salt.setText("Salt Content: "+val(n.getSalt())+unit(n.getSalt_unit()));binding.saturatedFat.setText("Saturated Fat: "+val(n.getSaturated_fat())+unit(n.getSaturated_fat_unit()));binding.sodium.setText("Sodium: "+val(n.getSodium())+unit(n.getSodium_unit()));}
+ binding.ingredientsInfo.setText("Contains: "+(p.getIngredients_text_en()==null?"No ingredients available":p.getIngredients_text_en()));
+ binding.nutrientsLevel.setText(formatList(p.getNutrient_levels_tags(),"List:"));
+ binding.allergen.setText(formatComma(p.getAllergens(),"No allergens available"));
+ binding.countries.setText(formatComma(p.getCountries(),"Cannot Determine"));
+ binding.ecoscoreGrade.setText("Grade: "+val(p.getEcoscore_grade()));binding.ecoscoreScore.setText("Score: "+val(p.getEcoscore_score()));
+ if(p.getImage_url()!=null)Glide.with(this).load(p.getImage_url()).into(binding.productImage);
+ List<String> tags=p.getAdditives_tags();if(tags!=null&&!tags.isEmpty()){StringBuilder b=new StringBuilder("Additives:\n");for(String t:tags){String code=UtilityFunctions.convertTagFormat(t);b.append(code).append(" - ").append(UtilityFunctions.getAdditiveFullName(code)).append('\n');}binding.additives.setText(b.toString());binding.additives.setOnClickListener(v->NavHostFragment.findNavController(this).navigate(ProductDetailFragmentDirections.actionProductDetailFragmentToAdditivesDetailFragment(tags.toArray(new String[0]))));binding.additives.setClickable(true);binding.additives.setFocusable(true);}else{binding.additives.setText("Additives not found.");binding.additives.setOnClickListener(null);binding.additives.setClickable(false);}}
+ private String unit(String s){return s==null?"":s;}
+ private String formatList(List<String> values,String heading){if(values==null||values.isEmpty())return "Cannot Generate Summary";StringBuilder b=new StringBuilder(heading+"\n");for(int i=0;i<values.size();i++)b.append(i+1).append(". ").append(values.get(i).replaceFirst("^en:","")).append('\n');return b.toString().trim();}
+ private String formatComma(String text,String empty){if(text==null||text.trim().isEmpty())return empty;String[] a=text.split(",");StringBuilder b=new StringBuilder();for(int i=0;i<a.length;i++)b.append(i+1).append(". ").append(a[i].trim().replace("en:","")).append('\n');return b.toString().trim();}
+ @Override public void onDestroyView(){super.onDestroyView();binding=null;}
+}
